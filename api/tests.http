@@ -1,0 +1,58 @@
+# Tests de l'API — extension VS Code « REST Client » (humao.rest-client)
+# Clique sur « Send Request » au-dessus de chaque bloc.
+# Remplace l'URL et la clé par les tiennes (ne commite jamais la vraie clé ici).
+
+@base = https://courses.ton-domaine.fr/api
+@key  = COLLE_TA_CLE_ICI
+
+### Rayons
+GET {{base}}/rayons
+X-API-Key: {{key}}
+
+### Créer une recette
+POST {{base}}/recettes
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{
+  "titre": "Poulet crémeux au paprika",
+  "sous_titre": "avec riz et haricots verts",
+  "temps_minutes": 30,
+  "difficulte": "facile",
+  "ingredients": [
+    { "nom": "Filet de poulet", "quantite_2": 240, "quantite_3": 360, "quantite_4": 480, "unite": "g" },
+    { "nom": "Oignon",          "quantite_2": 1,   "quantite_3": 1.5, "quantite_4": 2,   "unite": "pièce" },
+    { "nom": "Riz basmati",     "quantite_2": 150, "quantite_3": 225, "quantite_4": 300, "unite": "g" },
+    { "nom": "Huile d'olive",   "quantite_2": 1,   "quantite_3": 1.5, "quantite_4": 2,   "unite": "c. à s.", "placard": true }
+  ]
+}
+
+### Lister / rechercher (titre, sous-titre ou ingrédient)
+GET {{base}}/recettes?q=poulet
+X-API-Key: {{key}}
+
+### Détail
+GET {{base}}/recettes/1
+X-API-Key: {{key}}
+
+### Mettre en favori (modification partielle)
+PATCH {{base}}/recettes/1
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{ "favori": true }
+
+### Ingrédients sans rayon (à classer)
+GET {{base}}/ingredients?sans_rayon=1
+X-API-Key: {{key}}
+
+### Classer un ingrédient dans un rayon
+PATCH {{base}}/ingredients/1
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{ "rayon_id": 3 }
+
+### Supprimer
+DELETE {{base}}/recettes/1
+X-API-Key: {{key}}

@@ -9,7 +9,11 @@ et générer automatiquement la liste de courses du supermarché.
 hellofresh-courses/
 ├── app/        → PWA (HTML/CSS/JS vanilla), installable sur le téléphone
 ├── api/        → API REST en PHP, hébergée sur O2switch
-│   └── config.php  (non versionné, copié depuis config.example.php)
+│   ├── index.php       routeur
+│   ├── lib/            connexion PDO, helpers JSON / sécurité
+│   ├── routes/         recettes, ingrédients, rayons
+│   ├── tests.http      requêtes de test (extension REST Client)
+│   └── config.php      (non versionné, copié depuis config.example.php)
 └── sql/
     └── schema.sql  → structure de la base MySQL
 ```
@@ -33,7 +37,7 @@ Téléphone (PWA) ──HTTPS + clé API──▶ api/ (PHP 8) ──PDO──�
 | Étape | Contenu | Statut |
 |-------|---------|--------|
 | 1 | Squelette du projet, schéma SQL, Git/GitHub | ✅ |
-| 2 | API PHP : CRUD recettes & ingrédients, sécurité par clé | ⏳ |
+| 2 | API PHP : CRUD recettes & ingrédients, sécurité par clé | ✅ |
 | 3 | PWA : liste des recettes, fiche détail, saisie manuelle | ⏳ |
 | 4 | Saisie par photo de la fiche (extraction auto + correction) | ⏳ |
 | 5 | Liste de courses : choix des recettes, agrégation, tri par rayon, cochage | ⏳ |
@@ -44,3 +48,19 @@ Téléphone (PWA) ──HTTPS + clé API──▶ api/ (PHP 8) ──PDO──�
 
 1. Créer une base MySQL vide et importer `sql/schema.sql`
 2. Copier `api/config.example.php` en `api/config.php` et le remplir
+
+## API (étape 2)
+
+Toutes les routes exigent l'en-tête `X-API-Key`.
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/api/rayons` | Rayons dans l'ordre du magasin |
+| GET | `/api/recettes?q=&favori=1` | Liste / recherche (titre, sous-titre, ingrédient) |
+| GET | `/api/recettes/{id}` | Fiche complète avec ingrédients |
+| POST | `/api/recettes` | Création (avec tableau `ingredients`) |
+| PUT | `/api/recettes/{id}` | Remplacement complet |
+| PATCH | `/api/recettes/{id}` | Modification partielle (ex. `{"favori": true}`) |
+| DELETE | `/api/recettes/{id}` | Suppression |
+| GET | `/api/ingredients?q=&sans_rayon=1` | Autocomplétion, ingrédients à classer |
+| PATCH | `/api/ingredients/{id}` | Renommer, changer de rayon ou d'unité |

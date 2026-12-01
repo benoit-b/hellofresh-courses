@@ -1,0 +1,15 @@
+# Toutes les requêtes passent par index.php
+Options -Indexes
+RewriteEngine On
+
+# Les photos uploadées sont servies directement
+RewriteRule ^uploads/ - [L]
+
+# Tout le reste → routeur
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]
+
+# Fichiers sensibles inaccessibles depuis le web
+<FilesMatch "^(config(\.example)?\.php|.*\.(md|http))$">
+    Require all denied
+</FilesMatch>
