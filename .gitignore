@@ -1,0 +1,18 @@
+# Secrets
+api/config.php
+.env
+
+# Photos des fiches uploadées
+api/uploads/*
+!api/uploads/.gitkeep
+
+# Éditeur / système
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dépendances éventuelles
+node_modules/
+vendor/

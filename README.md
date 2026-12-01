@@ -1,0 +1,46 @@
+# HelloFresh Courses
+
+Application mobile (PWA) pour recenser mes fiches recettes HelloFresh papier
+et générer automatiquement la liste de courses du supermarché.
+
+## Architecture
+
+```
+hellofresh-courses/
+├── app/        → PWA (HTML/CSS/JS vanilla), installable sur le téléphone
+├── api/        → API REST en PHP, hébergée sur O2switch
+│   └── config.php  (non versionné, copié depuis config.example.php)
+└── sql/
+    └── schema.sql  → structure de la base MySQL
+```
+
+```
+Téléphone (PWA) ──HTTPS + clé API──▶ api/ (PHP 8) ──PDO──▶ MySQL (O2switch)
+```
+
+## Modèle de données
+
+- **recettes** : une fiche papier (titre, temps, difficulté, photo, notes, favori)
+- **ingredients** : dictionnaire unique (« Oignon » n'existe qu'une fois), rattaché à un rayon
+- **recette_ingredients** : quantités pour 2, 3 et 4 personnes comme sur la fiche,
+  plus un drapeau `placard` pour la rubrique « À avoir chez vous »
+- **rayons** : ordonnés selon le parcours dans le magasin
+- **listes / liste_recettes / liste_items** : la liste de courses générée,
+  avec cases à cocher et ajouts libres
+
+## Feuille de route
+
+| Étape | Contenu | Statut |
+|-------|---------|--------|
+| 1 | Squelette du projet, schéma SQL, Git/GitHub | ✅ |
+| 2 | API PHP : CRUD recettes & ingrédients, sécurité par clé | ⏳ |
+| 3 | PWA : liste des recettes, fiche détail, saisie manuelle | ⏳ |
+| 4 | Saisie par photo de la fiche (extraction auto + correction) | ⏳ |
+| 5 | Liste de courses : choix des recettes, agrégation, tri par rayon, cochage | ⏳ |
+| 6 | PWA installable + mode hors-ligne au supermarché | ⏳ |
+| 7 | Déploiement O2switch (sous-domaine, SSL, GitHub → serveur) | ⏳ |
+
+## Installation locale
+
+1. Créer une base MySQL vide et importer `sql/schema.sql`
+2. Copier `api/config.example.php` en `api/config.php` et le remplir
