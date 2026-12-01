@@ -14,7 +14,7 @@ function ingredients_list(PDO $pdo): never
     if (!empty($_GET['sans_rayon'])) {
         $sql .= ($params ? ' AND' : ' WHERE') . ' i.rayon_id IS NULL';
     }
-    $sql .= ' ORDER BY i.nom LIMIT 200';
+    $sql .= ' ORDER BY i.nom LIMIT 2000';
     $st = $pdo->prepare($sql);
     $st->execute($params);
     json_response($st->fetchAll());

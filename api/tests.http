@@ -2,6 +2,9 @@
 # Clique sur « Send Request » au-dessus de chaque bloc.
 # Remplace l'URL et la clé par les tiennes (ne commite jamais la vraie clé ici).
 
+@base = https://courses.ton-domaine.fr/api
+@key  = COLLE_TA_CLE_ICI
+
 ### Rayons
 GET {{base}}/rayons
 X-API-Key: {{key}}

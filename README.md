@@ -7,7 +7,10 @@ et générer automatiquement la liste de courses du supermarché.
 
 ```
 hellofresh-courses/
-├── app/        → PWA (HTML/CSS/JS vanilla), installable sur le téléphone
+├── app/        → PWA (HTML/CSS/JS vanilla), déployée à la RACINE du sous-domaine
+│   ├── index.html
+│   ├── css/style.css
+│   └── js/  app.js (routeur), api.js, ui.js, vues/ (liste, fiche, formulaire, ingrédients, réglages)
 ├── api/        → API REST en PHP, hébergée sur O2switch
 │   ├── index.php       routeur
 │   ├── lib/            connexion PDO, helpers JSON / sécurité
@@ -38,7 +41,7 @@ Téléphone (PWA) ──HTTPS + clé API──▶ api/ (PHP 8) ──PDO──�
 |-------|---------|--------|
 | 1 | Squelette du projet, schéma SQL, Git/GitHub | ✅ |
 | 2 | API PHP : CRUD recettes & ingrédients, sécurité par clé | ✅ |
-| 3 | PWA : liste des recettes, fiche détail, saisie manuelle | ⏳ |
+| 3 | PWA : liste des recettes, fiche détail, saisie manuelle | ✅ |
 | 4 | Saisie par photo de la fiche (extraction auto + correction) | ⏳ |
 | 5 | Liste de courses : choix des recettes, agrégation, tri par rayon, cochage | ⏳ |
 | 6 | PWA installable + mode hors-ligne au supermarché | ⏳ |
@@ -64,3 +67,13 @@ Toutes les routes exigent l'en-tête `X-API-Key`.
 | DELETE | `/api/recettes/{id}` | Suppression |
 | GET | `/api/ingredients?q=&sans_rayon=1` | Autocomplétion, ingrédients à classer |
 | PATCH | `/api/ingredients/{id}` | Renommer, changer de rayon ou d'unité |
+
+## Déploiement (structure sur le serveur)
+
+```
+courses.ton-domaine.fr/          ← contenu de app/
+├── index.html
+├── css/
+├── js/
+└── api/                         ← dossier api/ (avec config.php propre au serveur)
+```

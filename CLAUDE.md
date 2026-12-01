@@ -27,5 +27,13 @@ sans demande explicite.
 - `placard = 1` : rubrique « À avoir chez vous » (huile, sel, poivre…)
 - `listes` / `liste_recettes` (avec nb de portions) / `liste_items` (cochables, ajouts libres)
 
+## Front (app/)
+- Routeur par hash dans `js/app.js` ; chaque vue est `async function vueX(conteneur, { id, actif })`
+  et doit vérifier `actif()` après chaque `await` avant de toucher au DOM ou de rediriger
+- Tout texte venant de l'API passe par `esc()` avant insertion en HTML
+- `quantitePour()` (js/ui.js) estime une quantité manquante à partir des autres colonnes :
+  la même règle devra être reprise côté PHP pour la liste de courses
+- Clé API stockée dans localStorage (`hf_cle_api`) ; l'app est servie sur le même domaine que l'API
+
 ## Tester l'API
 `api/tests.http` (extension VS Code « REST Client ») ou curl avec `-H "X-API-Key: ..."`.
