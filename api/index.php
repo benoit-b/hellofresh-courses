@@ -3,12 +3,13 @@
  * HelloFresh Courses — routeur de l'API REST
  *
  *   GET    /api/rayons
- *   GET    /api/recettes?q=&favori=1
+ *   GET    /api/recettes?q=&favori=1&etiquette=Veggie
  *   GET    /api/recettes/{id}
  *   POST   /api/recettes
  *   PUT    /api/recettes/{id}
  *   PATCH  /api/recettes/{id}
  *   DELETE /api/recettes/{id}
+ *   GET    /api/etiquettes
  *   GET    /api/ingredients?q=&sans_rayon=1
  *   PATCH  /api/ingredients/{id}
  *
@@ -60,6 +61,8 @@ try {
         $resource === 'recettes'    && $method === 'PUT'    && $id !== null => recettes_update($pdo, $id, false),
         $resource === 'recettes'    && $method === 'PATCH'  && $id !== null => recettes_update($pdo, $id, true),
         $resource === 'recettes'    && $method === 'DELETE' && $id !== null => recettes_delete($pdo, $id),
+
+        $resource === 'etiquettes'  && $method === 'GET'    && $id === null => etiquettes_list($pdo),
 
         $resource === 'ingredients' && $method === 'GET'    && $id === null => ingredients_list($pdo),
         $resource === 'ingredients' && $method === 'PATCH'  && $id !== null => ingredients_update($pdo, $id),

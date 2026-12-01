@@ -84,14 +84,19 @@ Afficher ($nbRayons -gt 0) "Lecture des rayons : $nbRayons rayons trouvés"
 
 # 3. Création d'une recette de test
 $recette = @{
-    titre         = 'TEST — Poulet crémeux au paprika'
-    sous_titre    = 'recette de test, supprimée automatiquement'
-    temps_minutes = 30
-    difficulte    = 'facile'
-    ingredients   = @(
-        @{ nom = 'Filet de poulet'; quantite_2 = 240; quantite_3 = 360; quantite_4 = 480; unite = 'g' }
-        @{ nom = 'Oignon';          quantite_2 = 1;   quantite_3 = 1.5; quantite_4 = 2;   unite = 'pièce' }
-        @{ nom = "Huile d'olive";   quantite_2 = 1;   quantite_3 = 1.5; quantite_4 = 2;   unite = 'c. à s.'; placard = $true }
+    titre             = 'TEST — Poulet crémeux au paprika'
+    sous_titre        = 'recette de test, supprimée automatiquement'
+    etiquettes        = @('Famille', 'Rapide')
+    temps_cuisine_min = 15; temps_cuisine_max = 20
+    personnes_fiche   = 2
+    ingredients       = @(
+        @{ nom = 'Filet de poulet'; quantite_2 = 240; unite = 'g' }
+        @{ nom = 'Oignon';          quantite_2 = 1;   unite = 'pièce' }
+        @{ nom = "Huile d'olive";   quantite_2 = 1.5; unite = 'cs'; placard = $true }
+    )
+    etapes            = @(
+        @{ titre = 'Préparer'; instructions = "Ciselez l'oignon.`nCoupez le poulet." }
+        @{ titre = 'Cuire';    instructions = 'Faites revenir 8 min.' }
     )
 }
 $r = Api 'POST' '/recettes' $recette
@@ -104,8 +109,9 @@ $r = Api 'GET' "/recettes/$id"
 $oignon = $r.Data.ingredients | Where-Object { $_.nom -eq 'Oignon' }
 Afficher ($r.Data.titre -like '*crémeux*') "Accents conservés : $($r.Data.titre)"
 
-# 5. Quantités numériques pour 3 personnes
-Afficher ($oignon.quantite_3 -eq 1.5) "Quantité pour 3 personnes : oignon = $($oignon.quantite_3) $($oignon.unite)"
+# 5. Quantités numériques et étapes
+Afficher ($oignon.quantite_2 -eq 1) "Quantité pour 2 personnes : oignon = $($oignon.quantite_2) $($oignon.unite)"
+Afficher (@($r.Data.etapes).Count -eq 2) "Étapes enregistrées : $(@($r.Data.etapes).Count)"
 
 # 6. Recherche par ingrédient
 $r = Api 'GET' '/recettes?q=paprika'
@@ -121,7 +127,7 @@ $r = Api 'GET' '/ingredients?sans_rayon=1'
 Afficher ($r.Code -eq 200) "Ingrédients sans rayon : $(@($r.Data).Count) à classer"
 
 # 9. Validation des erreurs
-$r = Api 'POST' '/recettes' @{ difficulte = 'extrême' }
+$r = Api 'POST' '/recettes' @{ personnes_fiche = 7 }
 Afficher ($r.Code -eq 422) "Données invalides refusées (code $($r.Code))"
 
 # 10. Suppression de la recette de test
@@ -130,7 +136,7 @@ Afficher ($r.Data.deleted -eq $id) "Suppression de la recette de test"
 
 Write-Host ""
 if ($script:ko -eq 0) {
-    Write-Host "Tout est bon : $($script:ok) tests réussis. L'API est prête pour l'étape 3." -ForegroundColor Green
+    Write-Host "Tout est bon : $($script:ok) tests réussis." -ForegroundColor Green
 } else {
     Write-Host "$($script:ko) test(s) en échec sur $($script:ok + $script:ko)." -ForegroundColor Red
 }

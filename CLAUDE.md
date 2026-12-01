@@ -22,9 +22,15 @@ sans demande explicite.
 - `api/config.php` contient les secrets : jamais lu, affiché ni commité
 
 ## Modèle de données
-- `recettes` 1─n `recette_ingredients` n─1 `ingredients` n─1 `rayons`
-- Quantités stockées pour 2, 3 et 4 personnes (`quantite_2/3/4`), comme sur les fiches
-- `placard = 1` : rubrique « À avoir chez vous » (huile, sel, poivre…)
+- Les recettes reproduisent la structure des fiches HelloFresh (voir commentaires de sql/schema.sql)
+- `recettes` 1─n `recette_ingredients` n─1 `ingredients` n─1 `rayons` ; `recettes` 1─n `recette_etapes`
+- `personnes_fiche` = colonne imprimée sur la fiche ; seule `quantite_{personnes_fiche}` est saisie,
+  les autres colonnes sont estimées par `quantitePour()`
+- `placard = 1` : rubrique « À ajouter vous-même » (huile, sel, sucre…)
+- `etiquettes` : texte séparé par virgules en base, tableau dans le JSON de l'API
+- `nutrition` : JSON `{"portion": {...}, "cent_g": {...}}`, clés dans `NUTRITION_CLES`
+- `recette_etapes.instructions` : une ligne = une puce de la fiche
+- Migrations appliquées : 001
 - `listes` / `liste_recettes` (avec nb de portions) / `liste_items` (cochables, ajouts libres)
 
 ## Front (app/)

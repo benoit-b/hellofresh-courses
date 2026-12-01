@@ -65,7 +65,49 @@ export function texteQuantite(ing, personnes) {
   return q.approx ? `<span class="approx" title="Estimé à partir d'une autre colonne">≈ ${texte}</span>` : texte;
 }
 
-export const DIFFICULTES = { facile: 'Facile', moyen: 'Moyen', difficile: 'Difficile' };
+/** Étiquettes HelloFresh courantes, proposées dans le formulaire. */
+export const ETIQUETTES_SUGGEREES = ['Famille', 'Rapide', 'Veggie', 'Calorie Smart', 'Épicé', 'Nouveau'];
+
+/** Lignes du tableau « Valeurs nutritionnelles » (même ordre que la fiche). */
+export const NUTRITION = [
+  { cle: 'energie_kj',   libelle: 'Énergie (kJ)' },
+  { cle: 'energie_kcal', libelle: 'Énergie (kcal)' },
+  { cle: 'lipides',      libelle: 'Lipides total (g)' },
+  { cle: 'satures',      libelle: 'dont saturés (g)', retrait: true },
+  { cle: 'glucides',     libelle: 'Glucides (g)' },
+  { cle: 'sucres',       libelle: 'dont sucres (g)', retrait: true },
+  { cle: 'fibres',       libelle: 'Fibres (g)' },
+  { cle: 'proteines',    libelle: 'Protéines (g)' },
+  { cle: 'sel',          libelle: 'Sel (g)' },
+];
+
+/** Fourchette de minutes → « 15-20 min ». */
+export function formatTemps(min, max) {
+  if (min === null || min === undefined) return '';
+  return max && max !== min ? `${min}-${max} min` : `${min} min`;
+}
+
+/** « 15-20 », « 15 à 20 min », « 15 » → [15, 20] / [15, null] ; [null, null] si vide ; null si invalide. */
+export function lireTemps(texte) {
+  const t = String(texte ?? '').trim();
+  if (!t) return [null, null];
+  const m = t.match(/^(\d+)\s*(?:(?:-|–|à)\s*(\d+))?\s*(?:min|mn)?\.?$/i);
+  return m ? [Number(m[1]), m[2] ? Number(m[2]) : null] : null;
+}
+
+/**
+ * Texte saisi → nombre. Accepte « 1,5 », « 1/2 », « ½ », « 1½ », « 1 1/2 ».
+ * Renvoie null si vide, NaN si invalide.
+ */
+export function lireNombre(texte) {
+  let t = String(texte ?? '').trim().replace(',', '.');
+  if (t === '') return null;
+  t = t.replace('½', ' 1/2').replace('¼', ' 1/4').replace('¾', ' 3/4').replace('⅓', ' 1/3').replace('⅔', ' 2/3').trim();
+  const m = t.match(/^(\d+(?:\.\d+)?)?\s*(?:(\d+)\s*\/\s*(\d+))?$/);
+  if (!m || (m[1] === undefined && m[2] === undefined) || m[3] === '0') return NaN;
+  const n = Number(m[1] ?? 0) + (m[2] ? Number(m[2]) / Number(m[3]) : 0);
+  return Math.round(n * 100) / 100;
+}
 
 /** Nombre de personnes préféré (mémorisé). */
 export function personnesPreferees() {

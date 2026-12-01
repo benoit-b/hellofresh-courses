@@ -120,6 +120,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--vert); outl
 .recherche svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--texte-doux); }
 .filtres { display: flex; gap: 8px; margin-bottom: 16px; align-items: center; }
 .filtres .compteur { margin-left: auto; font-size: .85rem; color: var(--texte-doux); }
+.filtres--defilant {
+  margin: 0 -16px 8px; padding: 0 16px 4px; overflow-x: auto; scrollbar-width: none;
+}
+.filtres--defilant::-webkit-scrollbar { display: none; }
+.filtres--defilant .puce { flex: none; }
+p.compteur { margin: 0 0 12px; font-size: .85rem; color: var(--texte-doux); }
 
 .recette {
   display: flex; gap: 12px; align-items: center;
@@ -157,17 +163,79 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--vert); outl
   display: grid; gap: 8px; padding: 12px; margin-bottom: 10px;
   border: 1px solid var(--bordure); border-radius: 12px; background: var(--fond);
 }
-.ing-ligne__haut { display: grid; grid-template-columns: 1fr 96px 40px; gap: 8px; }
-.ing-ligne__qtes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ing-ligne__haut { display: grid; grid-template-columns: 1fr 40px; gap: 8px; }
+.ing-ligne__qte { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
 .ing-ligne input { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--bordure); border-radius: 9px; background: var(--carte); }
-.ing-ligne label.mini { display: block; }
-.ing-ligne label.mini span { display: block; font-size: .72rem; color: var(--texte-doux); margin-bottom: 3px; }
 .ing-ligne .case { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
 .ing-ligne .case input { width: 20px; min-height: 20px; accent-color: var(--vert); }
 .ing-ligne__suppr {
   display: grid; place-items: center; border: 0; border-radius: 9px; background: transparent;
   color: var(--rouge); font-size: 1.4rem; cursor: pointer;
 }
+
+/* ---------- Étiquettes ---------- */
+.etiquettes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.etiquette {
+  padding: 3px 9px; border-radius: 6px; font-size: .74rem; font-weight: 600;
+  background: var(--vert-clair); color: var(--vert-fonce);
+}
+.etiquettes-choix { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.ajout-etiquette { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.ajout-etiquette input, .champ-seul {
+  width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: 10px; background: var(--carte);
+}
+.ajout-etiquette .bouton { min-height: 46px; }
+
+/* ---------- Fiche : temps, accroche ---------- */
+.temps { display: flex; gap: 10px; margin-top: 14px; }
+.temps > div { flex: 1; padding: 10px 12px; border-radius: 10px; background: var(--fond); }
+.temps span { display: block; font-size: .75rem; color: var(--texte-doux); }
+.temps strong { font-size: 1.05rem; }
+.fiche__description { margin: 14px 0 0; color: var(--texte-doux); font-size: .92rem; line-height: 1.5; font-style: italic; }
+.note-estimation { margin: -4px 4px 12px; font-size: .82rem; color: var(--orange); }
+.reference { text-align: center; font-size: .8rem; color: var(--texte-doux); margin: 20px 0 0; }
+.aide { margin: -2px 0 12px; font-size: .86rem; color: var(--texte-doux); }
+.section-titre .doux { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.ingredients-pour { display: flex; align-items: center; gap: 8px; }
+.ingredients-pour select {
+  min-height: 34px; padding: 2px 6px; border: 1px solid var(--vert); border-radius: 8px;
+  background: var(--carte); color: var(--vert-fonce); font-weight: 700;
+}
+
+/* ---------- Étapes ---------- */
+.etapes, .etapes-form { list-style: none; margin: 0; padding: 0; }
+.etape { cursor: pointer; transition: opacity .2s; }
+.etape__entete { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.etape__numero {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--vert); color: #fff; font-weight: 700; font-size: .95rem;
+}
+.etape__titre { margin: 0; font-size: 1.02rem; color: var(--vert-fonce); }
+.etape__consignes { margin: 0; padding-left: 20px; line-height: 1.5; }
+.etape__consignes li + li { margin-top: 6px; }
+.etape--faite { opacity: .5; }
+.etape--faite .etape__numero { background: var(--texte-doux); }
+.etape--faite .etape__consignes { text-decoration: line-through; text-decoration-color: rgba(0,0,0,.35); }
+.etape:focus-visible { outline: 2px solid var(--vert); }
+.etape-bloc .etape__entete input {
+  flex: 1; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid var(--bordure); border-radius: 9px; font-weight: 600;
+}
+.etape-bloc textarea {
+  width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: 10px; line-height: 1.45; resize: vertical;
+}
+.etape-bloc .ing-ligne__suppr { width: 40px; height: 42px; }
+.etape-bloc.champ--erreur textarea { border-color: var(--rouge); }
+
+/* ---------- Valeurs nutritionnelles ---------- */
+.nutrition summary, .nutrition-form summary { font-weight: 650; cursor: pointer; min-height: 24px; }
+.nutrition table, .nutrition-form table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .9rem; }
+.nutrition th, .nutrition td, .nutrition-form th, .nutrition-form td { padding: 7px 4px; text-align: right; border-bottom: 1px solid var(--bordure); }
+.nutrition th[scope="row"], .nutrition-form th[scope="row"] { text-align: left; font-weight: 500; }
+.nutrition thead th, .nutrition-form thead th { font-size: .78rem; color: var(--texte-doux); font-weight: 600; }
+.nutrition tr.retrait th, .nutrition-form tr.retrait th { padding-left: 16px; color: var(--texte-doux); }
+.nutrition-form td { width: 28%; }
+.nutrition-form input { width: 100%; min-height: 38px; padding: 6px 8px; border: 1px solid var(--bordure); border-radius: 8px; text-align: right; }
+.nutrition-form { margin-top: 24px; }
 
 /* ---------- Ingrédients / rayons ---------- */
 .ing-rayon { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--bordure); }

@@ -1,8 +1,17 @@
 import { get, patch, del } from '../api.js';
 import {
-  esc, entete, chargement, toast, texteQuantite, DIFFICULTES,
+  esc, entete, chargement, toast, texteQuantite, formatTemps, formatNombre, NUTRITION,
   personnesPreferees, setPersonnesPreferees,
 } from '../ui.js';
+
+// Étapes cochées pendant la cuisine, mémorisées le temps de la session
+const cleEtapes = (id) => `hf_etapes_faites_${id}`;
+function etapesFaites(id) {
+  try { return new Set(JSON.parse(sessionStorage.getItem(cleEtapes(id)) || '[]')); } catch { return new Set(); }
+}
+function memoriserEtapes(id, faites) {
+  try { sessionStorage.setItem(cleEtapes(id), JSON.stringify([...faites])); } catch { /* ignore */ }
+}
 
 export async function vueFiche(conteneur, { id, actif }) {
   entete('Recette', '#/');
@@ -13,21 +22,43 @@ export async function vueFiche(conteneur, { id, actif }) {
   entete(r.titre, '#/');
 
   let personnes = personnesPreferees();
+  const faites = etapesFaites(r.id);
   const aAcheter = r.ingredients.filter((i) => !i.placard);
-  const placard  = r.ingredients.filter((i) => i.placard);
+  const aAjouter = r.ingredients.filter((i) => i.placard);
 
   const listeIngredients = (liste) => `<ul class="ingredients">${liste.map((i) => `
       <li><span>${esc(i.nom)}</span><span class="qte">${texteQuantite(i, personnes)}</span></li>`).join('')}</ul>`;
 
+  const tableauNutrition = () => {
+    const n = r.nutrition;
+    if (!n) return '';
+    const lignes = NUTRITION.filter((l) => n.portion?.[l.cle] !== undefined || n.cent_g?.[l.cle] !== undefined);
+    return `<details class="carte nutrition">
+      <summary>Valeurs nutritionnelles</summary>
+      <table>
+        <thead><tr><th></th><th>Par portion</th><th>Pour 100 g</th></tr></thead>
+        <tbody>${lignes.map((l) => `<tr${l.retrait ? ' class="retrait"' : ''}>
+          <th scope="row">${l.libelle}</th>
+          <td>${formatNombre(n.portion?.[l.cle] ?? '')}</td>
+          <td>${formatNombre(n.cent_g?.[l.cle] ?? '')}</td></tr>`).join('')}</tbody>
+      </table>
+    </details>`;
+  };
+
   function rendre() {
+    const tempsCuisine = formatTemps(r.temps_cuisine_min, r.temps_cuisine_max);
+    const tempsTotal = formatTemps(r.temps_total_min, r.temps_total_max);
+
     conteneur.innerHTML = `
       <div class="carte">
         <h2 class="fiche__titre">${esc(r.titre)}</h2>
         ${r.sous_titre ? `<p class="fiche__sous">${esc(r.sous_titre)}</p>` : ''}
-        <div class="meta">
-          ${r.temps_minutes ? `<span>⏱ ${r.temps_minutes} min</span>` : ''}
-          ${r.difficulte ? `<span>${DIFFICULTES[r.difficulte]}</span>` : ''}
-        </div>
+        ${r.etiquettes.length ? `<div class="etiquettes">${r.etiquettes.map((e) => `<span class="etiquette">${esc(e)}</span>`).join('')}</div>` : ''}
+        ${tempsCuisine || tempsTotal ? `<div class="temps">
+          ${tempsCuisine ? `<div><span>En cuisine</span><strong>${tempsCuisine}</strong></div>` : ''}
+          ${tempsTotal ? `<div><span>À table dans</span><strong>${tempsTotal}</strong></div>` : ''}
+        </div>` : ''}
+        ${r.description ? `<p class="fiche__description">${esc(r.description)}</p>` : ''}
       </div>
 
       <div class="carte portions">
@@ -36,15 +67,33 @@ export async function vueFiche(conteneur, { id, actif }) {
           ${[2, 3, 4].map((n) => `<button data-p="${n}" aria-pressed="${n === personnes}">${n}</button>`).join('')}
         </div>
       </div>
+      ${personnes !== r.personnes_fiche ? `<p class="note-estimation">La fiche indique les quantités pour ${r.personnes_fiche} personnes : les valeurs précédées de ≈ sont recalculées.</p>` : ''}
 
-      <h3 class="section-titre">Ingrédients</h3>
+      ${r.ustensiles ? `<h3 class="section-titre">Mes ustensiles</h3><div class="carte">${esc(r.ustensiles)}</div>` : ''}
+
+      <h3 class="section-titre">Ingrédients pour ${personnes} personnes</h3>
       <div class="carte">${aAcheter.length ? listeIngredients(aAcheter) : '<p class="doux">Aucun ingrédient saisi.</p>'}</div>
 
-      ${placard.length ? `<h3 class="section-titre">À avoir chez vous</h3>
-      <div class="carte">${listeIngredients(placard)}</div>` : ''}
+      ${aAjouter.length ? `<h3 class="section-titre">À ajouter vous-même</h3>
+      <div class="carte">${listeIngredients(aAjouter)}</div>` : ''}
 
-      ${r.etapes ? `<h3 class="section-titre">Préparation</h3><div class="carte"><p class="texte-long">${esc(r.etapes)}</p></div>` : ''}
+      ${r.etapes.length ? `<h3 class="section-titre">Préparation <span class="doux">· touche une étape pour la cocher</span></h3>
+      <ol class="etapes">${r.etapes.map((e) => `
+        <li class="carte etape${faites.has(e.numero) ? ' etape--faite' : ''}" data-numero="${e.numero}"
+            role="button" tabindex="0" aria-pressed="${faites.has(e.numero)}">
+          <div class="etape__entete">
+            <span class="etape__numero" aria-hidden="true">${faites.has(e.numero) ? '✓' : e.numero}</span>
+            <h4 class="etape__titre">${e.titre ? esc(e.titre) : `Étape ${e.numero}`}</h4>
+          </div>
+          <ul class="etape__consignes">${e.instructions.split('\n').map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+        </li>`).join('')}
+      </ol>
+      ${faites.size ? '<button class="bouton bouton--secondaire bouton--plein" id="reinitialiser">Décocher toutes les étapes</button>' : ''}` : ''}
+
+      ${tableauNutrition()}
+
       ${r.notes ? `<h3 class="section-titre">Mes notes</h3><div class="carte"><p class="texte-long">${esc(r.notes)}</p></div>` : ''}
+      ${r.semaine ? `<p class="reference">Fiche ${esc(r.semaine)}</p>` : ''}
 
       <div class="actions">
         <button class="bouton bouton--secondaire" id="favori">${r.favori ? '★ Retirer des favoris' : '☆ Ajouter aux favoris'}</button>
@@ -60,6 +109,25 @@ export async function vueFiche(conteneur, { id, actif }) {
       rendre();
     }));
 
+    // Cocher / décocher une étape pendant la cuisine
+    conteneur.querySelectorAll('.etape').forEach((li) => {
+      const basculer = () => {
+        const n = Number(li.dataset.numero);
+        if (faites.has(n)) faites.delete(n); else faites.add(n);
+        memoriserEtapes(r.id, faites);
+        const y = window.scrollY;
+        rendre();
+        window.scrollTo(0, y);
+      };
+      li.addEventListener('click', basculer);
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculer(); } });
+    });
+    conteneur.querySelector('#reinitialiser')?.addEventListener('click', () => {
+      faites.clear();
+      memoriserEtapes(r.id, faites);
+      rendre();
+    });
+
     conteneur.querySelector('#favori').addEventListener('click', async (e) => {
       e.currentTarget.disabled = true;
       try {
@@ -69,7 +137,7 @@ export async function vueFiche(conteneur, { id, actif }) {
       } catch (err) {
         toast(err.message, 'erreur');
       }
-      rendre();
+      if (actif()) rendre();
     });
 
     conteneur.querySelector('#supprimer').addEventListener('click', async () => {

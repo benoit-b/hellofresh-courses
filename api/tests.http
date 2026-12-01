@@ -9,23 +9,39 @@
 GET {{base}}/rayons
 X-API-Key: {{key}}
 
-### Créer une recette
+### Créer une recette (format fiche HelloFresh)
 POST {{base}}/recettes
 X-API-Key: {{key}}
 Content-Type: application/json
 
 {
-  "titre": "Poulet crémeux au paprika",
-  "sous_titre": "avec riz et haricots verts",
-  "temps_minutes": 30,
-  "difficulte": "facile",
+  "titre": "Rigatoni au pesto vert & burrata crémeuse",
+  "sous_titre": "avec des tomates cerises confites",
+  "etiquettes": ["Famille", "Rapide", "Veggie"],
+  "temps_cuisine_min": 15, "temps_cuisine_max": 20,
+  "temps_total_min": 25, "temps_total_max": 35,
+  "personnes_fiche": 2,
+  "ustensiles": "Passoire, poêle avec couvercle, casserole",
+  "semaine": "Semaine 24 | 2024",
+  "nutrition": { "portion": { "energie_kcal": 900, "proteines": 21 } },
   "ingredients": [
-    { "nom": "Filet de poulet", "quantite_2": 240, "quantite_3": 360, "quantite_4": 480, "unite": "g" },
-    { "nom": "Oignon",          "quantite_2": 1,   "quantite_3": 1.5, "quantite_4": 2,   "unite": "pièce" },
-    { "nom": "Riz basmati",     "quantite_2": 150, "quantite_3": 225, "quantite_4": 300, "unite": "g" },
-    { "nom": "Huile d'olive",   "quantite_2": 1,   "quantite_3": 1.5, "quantite_4": 2,   "unite": "c. à s.", "placard": true }
+    { "nom": "Rigatoni", "quantite_2": 180, "unite": "g" },
+    { "nom": "Burrata", "quantite_2": 1, "unite": "pièce" },
+    { "nom": "Huile d'olive", "quantite_2": 1.5, "unite": "cs", "placard": true }
+  ],
+  "etapes": [
+    { "titre": "Préparer", "instructions": "Portez une casserole d'eau salée à ébullition.\nCiselez l'ail." },
+    { "titre": "Cuire les pâtes", "instructions": "Faites cuire les rigatoni 10-12 min." }
   ]
 }
+
+### Étiquettes utilisées
+GET {{base}}/etiquettes
+X-API-Key: {{key}}
+
+### Filtrer par étiquette
+GET {{base}}/recettes?etiquette=Veggie
+X-API-Key: {{key}}
 
 ### Lister / rechercher (titre, sous-titre ou ingrédient)
 GET {{base}}/recettes?q=poulet

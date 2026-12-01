@@ -1,8 +1,9 @@
 import { get } from '../api.js';
-import { esc, entete, chargement, DIFFICULTES } from '../ui.js';
+import { esc, entete, chargement, formatTemps } from '../ui.js';
 
 let derniereRecherche = '';
 let filtreFavoris = false;
+let filtreEtiquette = '';
 
 export async function vueListe(conteneur, { actif }) {
   entete('Mes recettes');
@@ -13,22 +14,41 @@ export async function vueListe(conteneur, { actif }) {
       <input type="search" id="q" placeholder="Recette ou ingrédient…" value="${esc(derniereRecherche)}"
              autocomplete="off" enterkeyhint="search" aria-label="Rechercher une recette">
     </label>
-    <div class="filtres">
-      <button class="puce" id="favoris" aria-pressed="${filtreFavoris}">★ Favoris</button>
-      <span class="compteur" id="compteur"></span>
-    </div>
+    <div class="filtres filtres--defilant" id="filtres"></div>
+    <p class="compteur" id="compteur"></p>
     <div id="resultats"></div>`;
 
   const champ = conteneur.querySelector('#q');
   const resultats = conteneur.querySelector('#resultats');
   const compteur = conteneur.querySelector('#compteur');
-  const boutonFavoris = conteneur.querySelector('#favoris');
+  const zoneFiltres = conteneur.querySelector('#filtres');
+
+  // Puces de filtre : Favoris + étiquettes présentes dans la base
+  function rendreFiltres(etiquettes) {
+    zoneFiltres.innerHTML = `
+      <button class="puce" data-filtre="favoris" aria-pressed="${filtreFavoris}">★ Favoris</button>
+      ${etiquettes.map((e) => `<button class="puce" data-etiquette="${esc(e.nom)}"
+         aria-pressed="${e.nom === filtreEtiquette}">${esc(e.nom)}</button>`).join('')}`;
+
+    zoneFiltres.querySelector('[data-filtre="favoris"]').addEventListener('click', (ev) => {
+      filtreFavoris = !filtreFavoris;
+      ev.currentTarget.setAttribute('aria-pressed', String(filtreFavoris));
+      charger().catch(() => {});
+    });
+    zoneFiltres.querySelectorAll('[data-etiquette]').forEach((b) => b.addEventListener('click', () => {
+      filtreEtiquette = filtreEtiquette === b.dataset.etiquette ? '' : b.dataset.etiquette;
+      zoneFiltres.querySelectorAll('[data-etiquette]').forEach((x) =>
+        x.setAttribute('aria-pressed', String(x.dataset.etiquette === filtreEtiquette)));
+      charger().catch(() => {});
+    }));
+  }
 
   async function charger() {
     chargement(resultats);
     const params = new URLSearchParams();
     if (derniereRecherche) params.set('q', derniereRecherche);
     if (filtreFavoris) params.set('favori', '1');
+    if (filtreEtiquette) params.set('etiquette', filtreEtiquette);
     const qs = params.toString();
     const recettes = await get('/recettes' + (qs ? '?' + qs : ''));
     if (!actif()) return;
@@ -36,7 +56,7 @@ export async function vueListe(conteneur, { actif }) {
     compteur.textContent = `${recettes.length} recette${recettes.length > 1 ? 's' : ''}`;
 
     if (!recettes.length) {
-      const filtre = derniereRecherche || filtreFavoris;
+      const filtre = derniereRecherche || filtreFavoris || filtreEtiquette;
       resultats.innerHTML = `<div class="vide">
         <p>${filtre ? 'Aucune recette ne correspond.' : 'Aucune recette pour l’instant.<br>Ajoute ta première fiche HelloFresh !'}</p>
         ${filtre ? '' : '<a class="bouton" href="#/nouvelle">Ajouter une recette</a>'}
@@ -50,10 +70,11 @@ export async function vueListe(conteneur, { actif }) {
           <h2 class="recette__titre">${esc(r.titre)}</h2>
           ${r.sous_titre ? `<p class="recette__sous">${esc(r.sous_titre)}</p>` : ''}
           <div class="meta">
-            ${r.temps_minutes ? `<span>⏱ ${r.temps_minutes} min</span>` : ''}
-            ${r.difficulte ? `<span>${DIFFICULTES[r.difficulte]}</span>` : ''}
+            ${r.temps_cuisine_min ? `<span>⏱ ${formatTemps(r.temps_cuisine_min, r.temps_cuisine_max)}</span>` : ''}
             <span>${r.nb_ingredients} ingrédient${r.nb_ingredients > 1 ? 's' : ''}</span>
+            ${r.nb_etapes ? `<span>${r.nb_etapes} étape${r.nb_etapes > 1 ? 's' : ''}</span>` : ''}
           </div>
+          ${r.etiquettes.length ? `<div class="etiquettes">${r.etiquettes.map((e) => `<span class="etiquette">${esc(e)}</span>`).join('')}</div>` : ''}
         </div>
         ${r.favori ? '<span class="etoile" aria-label="Favori">★</span>' : ''}
       </a>`).join('');
@@ -68,11 +89,12 @@ export async function vueListe(conteneur, { actif }) {
     }, 300);
   });
 
-  boutonFavoris.addEventListener('click', () => {
-    filtreFavoris = !filtreFavoris;
-    boutonFavoris.setAttribute('aria-pressed', String(filtreFavoris));
-    charger().catch(() => {});
-  });
-
-  await charger();
+  const [etiquettes] = await Promise.all([get('/etiquettes').catch(() => []), charger()]);
+  if (!actif()) return;
+  // Si l'étiquette filtrée n'existe plus (recette supprimée), on retire le filtre
+  if (filtreEtiquette && !etiquettes.some((e) => e.nom === filtreEtiquette)) {
+    filtreEtiquette = '';
+    await charger();
+  }
+  rendreFiltres(etiquettes);
 }

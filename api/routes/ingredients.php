@@ -41,7 +41,7 @@ function ingredients_update(PDO $pdo, int $id): never
         $fields['nom'] = normalize_ingredient_name($nom);
     }
     if (array_key_exists('unite_defaut', $in)) {
-        $fields['unite_defaut'] = to_text($in['unite_defaut'], 20);
+        $fields['unite_defaut'] = to_text($in['unite_defaut'], 30);
     }
     if (!$fields) {
         json_error('Rien à modifier', 422);

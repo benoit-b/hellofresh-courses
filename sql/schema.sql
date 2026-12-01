@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS ingredients (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nom           VARCHAR(120) NOT NULL UNIQUE,
   rayon_id      INT UNSIGNED NULL,
-  unite_defaut  VARCHAR(20)  NULL,          -- g, ml, pièce, c. à s....
+  unite_defaut  VARCHAR(30)  NULL,          -- g, ml, pièce, c. à s....
   CONSTRAINT fk_ingredient_rayon FOREIGN KEY (rayon_id)
     REFERENCES rayons(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -31,24 +31,49 @@ CREATE TABLE IF NOT EXISTS ingredients (
 -- Recettes (une ligne = une fiche papier HelloFresh)
 -- ---------------------------------------------------------
 CREATE TABLE IF NOT EXISTS recettes (
-  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  titre          VARCHAR(200) NOT NULL,
-  sous_titre     VARCHAR(255) NULL,
-  temps_minutes  SMALLINT UNSIGNED NULL,
-  difficulte     ENUM('facile','moyen','difficile') NULL,
-  photo          VARCHAR(255) NULL,          -- chemin de la photo de la fiche
-  etapes         TEXT NULL,                  -- instructions (optionnel)
-  notes          TEXT NULL,                  -- tes remarques perso
-  favori         TINYINT(1) NOT NULL DEFAULT 0,
-  created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  id                 INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  -- Recto de la fiche
+  titre              VARCHAR(200) NOT NULL,
+  sous_titre         VARCHAR(255) NULL,          -- « avec des tomates cerises confites »
+  description        TEXT NULL,                  -- texte d'accroche
+  etiquettes         VARCHAR(255) NULL,          -- « Famille,Rapide,Veggie »
+  temps_cuisine_min  SMALLINT UNSIGNED NULL,     -- « En cuisine : 15-20 min »
+  temps_cuisine_max  SMALLINT UNSIGNED NULL,
+  temps_total_min    SMALLINT UNSIGNED NULL,     -- « À table dans : 25-35 min »
+  temps_total_max    SMALLINT UNSIGNED NULL,
+  -- Verso de la fiche
+  personnes_fiche    TINYINT UNSIGNED NOT NULL DEFAULT 2,  -- « Ingrédients pour 2 personnes »
+  ustensiles         VARCHAR(255) NULL,          -- « Passoire, poêle avec couvercle, casserole »
+  nutrition          JSON NULL,                  -- {"portion": {...}, "cent_g": {...}}
+  semaine            VARCHAR(30) NULL,           -- « Semaine 24 | 2024 »
+  -- Perso
+  photo              VARCHAR(255) NULL,
+  notes              TEXT NULL,
+  favori             TINYINT(1) NOT NULL DEFAULT 0,
+  created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FULLTEXT KEY ft_recette (titre, sous_titre)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------
+-- Étapes de préparation (1 à N, chacune avec titre et consignes)
+-- instructions : une ligne = une puce de la fiche
+-- ---------------------------------------------------------
+CREATE TABLE IF NOT EXISTS recette_etapes (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  recette_id    INT UNSIGNED NOT NULL,
+  numero        TINYINT UNSIGNED NOT NULL,
+  titre         VARCHAR(120) NULL,              -- « Cuire les pâtes »
+  instructions  TEXT NOT NULL,
+  CONSTRAINT fk_re_recette FOREIGN KEY (recette_id)
+    REFERENCES recettes(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_etape (recette_id, numero)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------
 -- Ingrédients d'une recette
 -- Les fiches HelloFresh donnent les quantités pour 2, 3 et 4 pers.
--- "placard" = rubrique "À avoir chez vous" (huile, sel, poivre...)
+-- "placard" = rubrique "À ajouter vous-même" (huile, sel, poivre...)
 -- ---------------------------------------------------------
 CREATE TABLE IF NOT EXISTS recette_ingredients (
   id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -57,7 +82,7 @@ CREATE TABLE IF NOT EXISTS recette_ingredients (
   quantite_2     DECIMAL(8,2) NULL,
   quantite_3     DECIMAL(8,2) NULL,
   quantite_4     DECIMAL(8,2) NULL,
-  unite          VARCHAR(20)  NULL,
+  unite          VARCHAR(30)  NULL,
   placard        TINYINT(1)   NOT NULL DEFAULT 0,
   ordre          SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   CONSTRAINT fk_ri_recette FOREIGN KEY (recette_id)
@@ -96,7 +121,7 @@ CREATE TABLE IF NOT EXISTS liste_items (
   ingredient_id  INT UNSIGNED NULL,          -- NULL si ajout libre ("papier toilette")
   libelle        VARCHAR(150) NOT NULL,
   quantite       DECIMAL(8,2) NULL,
-  unite          VARCHAR(20)  NULL,
+  unite          VARCHAR(30)  NULL,
   rayon_id       INT UNSIGNED NULL,
   coche          TINYINT(1)   NOT NULL DEFAULT 0,
   ajout_manuel   TINYINT(1)   NOT NULL DEFAULT 0,
